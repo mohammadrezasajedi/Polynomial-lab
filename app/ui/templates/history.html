@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Operation History · Polynomial Lab{% endblock %}
+{% block content %}
+<section class="history-hero">
+  <a class="back-workspace" href="{{ url_for('history') }}">← Back</a>
+  <p class="eyebrow"><span></span> {{ current_user.username }}'s {{ history_kind }} archive</p>
+  <h1>{{ history_kind | title }} history</h1>
+  <p>Open a saved {{ history_kind }} result to view it again.</p>
+</section>
+
+{% if analyses or divisions or interpolations %}
+  {% if analyses %}
+  <div class="history-section-title"><span>Analysis</span><p>Single-polynomial reports</p></div>
+  <div class="history-list">
+    {% for item in analyses %}
+    <article class="history-item">
+      <div class="history-id">#{{ '%03d' | format(item.id) }}</div>
+      <div class="history-expression"><strong class="math">{{ item.input_expression }}</strong><div class="formula formula-inline">{{ item.normalized_math }}</div></div>
+      <div class="history-meta"><span>{{ item.variables or 'Constant' }}</span><span>degree {{ item.degree if item.degree is not none else '—' }}</span><span>{{ 'homogeneous' if item.is_homogeneous else 'not homogeneous' }}</span></div>
+      <div class="history-status {{ item.positivity_status or 'skipped' }}">{{ item.status_label }}</div>
+      <div class="history-actions"><a class="edit-result" href="{{ url_for('edit_analysis', analysis_id=item.id) }}#analysis-tool">Edit</a><a class="open-result" href="{{ url_for('reopen_analysis', analysis_id=item.id) }}">Open result →</a></div>
+      <time>{{ item.created_at }}</time>
+    </article>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if divisions %}
+  <div class="history-section-title"><span>Division</span><p>Two-polynomial operations</p></div>
+  <div class="division-history-list">
+    {% for item in divisions %}
+    <article class="division-history-item">
+      <div class="history-id">D#{{ '%03d' | format(item.id) }}</div>
+      <div class="division-history-equation"><div class="formula formula-inline">{{ item.dividend_math }}</div><span>÷</span><div class="formula formula-inline">{{ item.divisor_math }}</div><small>with respect to {{ item.variable }}</small></div>
+      <div class="division-history-answer"><span>Quotient</span><div class="formula formula-inline">{{ item.quotient_math }}</div><span>Remainder</span><div class="formula formula-inline">{{ item.remainder_math }}</div></div>
+      <div class="history-status {{ 'nonnegative' if item.is_exact else 'undetermined' }}">{{ 'Exact' if item.is_exact else 'With remainder' }}</div>
+      <div class="history-actions"><a class="edit-result" href="{{ url_for('edit_division', division_id=item.id) }}#division-tool">Edit</a><a class="open-result" href="{{ url_for('reopen_division', division_id=item.id) }}">Open result →</a></div>
+      <time>{{ item.created_at }}</time>
+    </article>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if interpolations %}
+  <div class="history-section-title"><span>Interpolation</span><p>Polynomials constructed from points</p></div>
+  <div class="interpolation-history-list">
+    {% for item in interpolations %}
+    <article class="interpolation-history-item">
+      <div class="history-id">I#{{ '%03d' | format(item.id) }}</div>
+      <div><span class="history-label">{{ item.point_count }} points · variable {{ item.variable }}</span><div class="formula formula-inline">{{ item.polynomial_math }}</div></div>
+      <div class="history-actions"><a class="edit-result" href="{{ url_for('edit_interpolation', interpolation_id=item.id) }}#interpolation-tool">Edit</a><a class="open-result" href="{{ url_for('reopen_interpolation', interpolation_id=item.id) }}">Open result →</a></div>
+      <time>{{ item.created_at }}</time>
+    </article>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% else %}
+<section class="empty-state"><span>∅</span><h2>No saved {{ history_kind }} results</h2><p>Your completed {{ history_kind }} results will appear here.</p><a href="{{ url_for('workspace') }}">Open workspace →</a></section>
+{% endif %}
+{% endblock %}

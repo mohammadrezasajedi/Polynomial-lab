@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Polynomial Lab · Understand Every Term{% endblock %}
+{% block content %}
+<section class="landing-hero">
+  <div class="landing-copy">
+    <p class="eyebrow"><span></span> Your symbolic workspace</p>
+    <h1>Turn polynomials into<br><em>clear structure.</em></h1>
+    <p class="lead">Analyze, transform, graph, divide, and build polynomials from points.</p>
+    <div class="landing-actions">
+      <a class="primary-link" href="{{ url_for('register') }}">Create your workspace <span>→</span></a>
+      <a class="secondary-link" href="{{ url_for('login') }}">Sign in</a>
+    </div>
+  </div>
+  <div class="landing-visual" aria-hidden="true">
+    <div class="visual-grid"></div>
+    <div class="floating-formula formula-one">x<sup>4</sup> + y<sup>4</sup></div>
+    <div class="floating-formula formula-two">∇f</div>
+    <div class="floating-formula formula-three">f(tx) = t<sup>d</sup>f(x)</div>
+    <div class="core-orb"><span>ƒ</span></div>
+  </div>
+</section>
+<section class="feature-strip" aria-label="Application features">
+  <article><span>01</span><h2>Transform</h2><p>Expand, factor, and simplify exact polynomial expressions.</p></article>
+  <article><span>02</span><h2>Differentiate</h2><p>Compute every partial derivative, gradient, and Hessian.</p></article>
+  <article><span>03</span><h2>Roots & extrema</h2><p>Find exact roots and classify real minimum and maximum points.</p></article>
+  <article><span>04</span><h2>Graph</h2><p>Inspect the real curve on an automatically scaled coordinate plane.</p></article>
+  <article><span>05</span><h2>Divide</h2><p>Divide two multivariable polynomials with respect to a selected variable.</p></article>
+  <article><span>06</span><h2>Interpolate</h2><p>Construct an exact polynomial from any number of points.</p></article>
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}History · Polynomial Lab{% endblock %}
+{% block content %}
+<section class="history-hero history-menu-hero">
+  <p class="eyebrow"><span></span> {{ current_user.username }}'s archive</p>
+  <h1>Choose a history</h1>
+  <p>Select an operation type to view its saved results.</p>
+</section>
+<section class="history-menu" aria-label="History types">
+  <a class="history-choice-card" href="{{ url_for('history_category', history_kind='analysis') }}"><span class="history-choice-index">01</span><div><h2>Analysis</h2><p>Single-polynomial reports, roots, extrema, graphs, and nonnegativity.</p></div><strong>{{ analysis_count }}</strong><span class="history-choice-arrow">→</span></a>
+  <a class="history-choice-card" href="{{ url_for('history_category', history_kind='division') }}"><span class="history-choice-index">02</span><div><h2>Division</h2><p>Polynomial quotients, remainders, and long-division results.</p></div><strong>{{ division_count }}</strong><span class="history-choice-arrow">→</span></a>
+  <a class="history-choice-card" href="{{ url_for('history_category', history_kind='interpolation') }}"><span class="history-choice-index">03</span><div><h2>Interpolation</h2><p>Polynomials constructed from sets of input points.</p></div><strong>{{ interpolation_count }}</strong><span class="history-choice-arrow">→</span></a>
+</section>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Polynomial Lab · Symbolic Workspace{% endblock %}
+{% block content %}
+<section class="hero compact-hero">
+  <div class="hero-copy">
+    <p class="eyebrow"><span></span> Symbolic polynomial workspace</p>
+    <h1>See the structure<br>inside your polynomial.</h1>
+    <p class="lead">Analyze, divide, interpolate, graph, and inspect exact polynomial structure in one workspace.</p>
+  </div>
+  <div class="hero-orbit" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><span>ƒ</span></div>
+</section>
+
+<div class="tool-stack">
+  <section class="tool-panel" id="analysis-tool"{% if edit_kind == 'analysis' %} data-edit-target{% endif %}>
+    <div class="tool-heading">
+      <div><p class="tool-index">01 · Analyze</p><h2>Analyze one polynomial</h2><p>Structure, forms, derivatives, roots, extrema, graph, and nonnegativity.</p></div>
+      <span class="tool-symbol" aria-hidden="true">ƒ</span>
+    </div>
+    <form action="{{ url_for('analyze') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="analysis-fields">
+        <div class="field"><label for="expression">Polynomial expression</label><input id="expression" name="expression" value="{{ expression }}" placeholder="x^4 - 5x^2 + 4" autocomplete="off" spellcheck="false" maxlength="500"{% if edit_kind == 'analysis' %} autofocus{% endif %} required></div>
+        <button type="submit"><span>Analyze</span><span aria-hidden="true">→</span></button>
+      </div>
+      <p class="tool-hint">Use <code>^</code> or <code>**</code> for powers. Implicit multiplication such as <code>2xy</code> is supported.</p>
+    </form>
+  </section>
+
+  <section class="tool-panel" id="division-tool"{% if edit_kind == 'division' %} data-edit-target{% endif %}>
+    <div class="tool-heading">
+      <div><p class="tool-index">02 · Divide</p><h2>Divide two polynomials</h2><p>Choose one main variable; all other variables act as symbolic coefficients.</p></div>
+      <span class="tool-symbol violet" aria-hidden="true">÷</span>
+    </div>
+    <form action="{{ url_for('divide') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="division-fields">
+        <div class="field"><label for="dividend">Dividend</label><input id="dividend" name="dividend" value="{{ dividend }}" placeholder="x^3 + x^2y + x + y" autocomplete="off" spellcheck="false" maxlength="500"{% if edit_kind == 'division' %} autofocus{% endif %} required></div>
+        <div class="field"><label for="divisor">Divisor</label><input id="divisor" name="divisor" value="{{ divisor }}" placeholder="x + y" autocomplete="off" spellcheck="false" maxlength="500" required></div>
+        <div class="field variable-field"><label for="division_variable">Variable</label><input id="division_variable" name="division_variable" value="{{ division_variable }}" placeholder="x" autocomplete="off" spellcheck="false" maxlength="1" required></div>
+        <button type="submit"><span>Divide</span><span aria-hidden="true">→</span></button>
+      </div>
+    </form>
+  </section>
+
+  <section class="tool-panel interpolation-panel" id="interpolation-tool" data-interpolation{% if edit_kind == 'interpolation' %} data-edit-target{% endif %}>
+    <div class="tool-heading">
+      <div><p class="tool-index">03 · Interpolate</p><h2>Build a polynomial from points</h2><p>Add as many points as you need, then construct the exact interpolating polynomial.</p></div>
+      <span class="tool-symbol lime" aria-hidden="true">∴</span>
+    </div>
+    <form action="{{ url_for('interpolate') }}" method="post" data-interpolation-form>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="points_json" value="{{ interpolation_points_json }}" data-points-json>
+      <div class="point-toolbar">
+        <button class="ghost-button" type="button" data-point-previous>← Previous</button>
+        <div><span>Point</span><strong data-point-position>1 / 1</strong></div>
+        <button class="ghost-button" type="button" data-point-next>Next →</button>
+      </div>
+      <div class="interpolation-fields">
+        <div class="field"><label for="point_x">X coordinate</label><input id="point_x" data-point-x placeholder="0" autocomplete="off" maxlength="500"{% if edit_kind == 'interpolation' %} autofocus{% endif %}></div>
+        <div class="field"><label for="point_y">Y coordinate</label><input id="point_y" data-point-y placeholder="1" autocomplete="off" maxlength="500"></div>
+        <div class="field variable-field"><label for="interpolation_variable">Variable</label><input id="interpolation_variable" name="interpolation_variable" value="{{ interpolation_variable }}" placeholder="x" autocomplete="off" maxlength="1" required></div>
+        <button type="submit"><span>Build polynomial</span><span aria-hidden="true">→</span></button>
+      </div>
+      <p class="tool-hint"><span data-point-summary>No saved points yet.</span> Previous and Next let you review or add points before building.</p>
+    </form>
+  </section>
+</div>
+
+{% if error %}<section class="message error" role="alert"><span class="message-icon">!</span><div><strong>We could not analyze this input.</strong><p>{{ error }}</p></div></section>{% endif %}
+{% if division_error %}<section class="message error" role="alert"><span class="message-icon">!</span><div><strong>We could not divide these polynomials.</strong><p>{{ division_error }}</p></div></section>{% endif %}
+{% if interpolation_error %}<section class="message error" role="alert"><span class="message-icon">!</span><div><strong>We could not build the interpolating polynomial.</strong><p>{{ interpolation_error }}</p></div></section>{% endif %}
+{% endblock %}

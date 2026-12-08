@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Result · Polynomial Lab{% endblock %}
+{% block content %}
+<section class="result-page-hero">
+  <a class="back-workspace" href="{{ back_url }}"{% if use_browser_back %} data-history-back{% endif %}>← Back</a>
+  <p class="eyebrow"><span></span> {{ result_kind }} result</p>
+  <h1>{{ result_title }}</h1>
+  <p>Review the input, exact output, visualizations, and calculation steps below.</p>
+</section>
+
+{% if report %}
+<section class="result-input-card">
+  <div><span>Analyzed input</span><code>{{ report.input_expression }}</code></div>
+  <div class="formula formula-hero">{{ report.normalized_math }}</div>
+</section>
+
+<section class="results output-section" aria-live="polite">
+  <div class="result-toolbar"><div class="section-kicker"><span>01</span><p>Analysis overview</p></div><button class="copy-button" type="button" data-copy-text="{{ report.copy_text }}">Copy full analysis</button></div>
+  <div class="overview-card result-scroll-card">
+    <div class="expression-block"><span>Normalized expression</span><div class="formula formula-hero">{{ report.normalized_math }}</div></div>
+    <div class="verdicts"><span class="pill neutral">{{ report.homogeneity_label }}</span><span class="pill {{ report.positivity_status or 'skipped' }}">{{ report.positivity_label }}</span></div>
+    <div class="metrics"><div><span>Variables</span><strong>{{ report.variables_label }}</strong></div><div><span>Total degree</span><strong>{{ report.total_degree if report.total_degree is not none else '—' }}</strong></div><div><span>Terms</span><strong>{{ report.term_count }}</strong></div><div><span>Homogeneous degree</span><strong>{{ report.degree if report.degree is not none else '—' }}</strong></div></div>
+  </div>
+
+  <div class="section-kicker"><span>02</span><p>Algebraic forms</p></div>
+  <div class="transformation-grid"><article class="operation-card result-scroll-card accent-cyan"><div class="card-label">Expand</div><div class="formula">{{ report.expanded_math }}</div></article><article class="operation-card result-scroll-card accent-violet"><div class="card-label">Factor</div><div class="formula">{{ report.factored_math }}</div></article><article class="operation-card result-scroll-card accent-lime"><div class="card-label">Simplify</div><div class="formula">{{ report.simplified_math }}</div></article></div>
+
+  <div class="section-kicker"><span>03</span><p>Differential analysis</p></div>
+  {% if report.derivatives %}
+  <div class="differential-layout">
+    <article class="data-panel result-scroll-card derivatives-panel"><div class="panel-heading"><div><span>First order</span><h3>Partial derivatives</h3></div><span class="panel-symbol">∂</span></div><div class="derivative-list">{% for item in report.derivatives %}<div><span>∂f / ∂{{ item.variable }}</span><div class="formula formula-inline">{{ item.math }}</div></div>{% endfor %}</div><div class="vector-row"><span>Gradient ∇f</span><div class="formula formula-inline">{{ report.gradient_math }}</div></div></article>
+    <article class="data-panel result-scroll-card hessian-panel"><div class="panel-heading"><div><span>Second order</span><h3>Hessian matrix</h3></div><span class="panel-symbol">H</span></div><div class="matrix-wrap formula formula-matrix">{{ report.hessian_math }}</div></article>
+  </div>
+  {% else %}<article class="data-panel result-scroll-card empty-operation"><span>∂</span><p>A constant polynomial has no variable derivatives.</p></article>{% endif %}
+
+  <div class="section-kicker"><span>04</span><p>Roots and extrema</p></div>
+  <div class="advanced-grid">
+    <article class="data-panel result-scroll-card">
+      <div class="panel-heading"><div><span>Equation f(x) = 0</span><h3>Roots</h3></div><span class="panel-symbol">0</span></div><p class="panel-message">{{ report.roots_message }}</p>
+      {% if report.roots %}<div class="root-list">{% for root in report.roots %}<div class="answer-scroll-box"><span class="formula formula-inline">{{ root.math }}</span><small>{{ 'real' if root.is_real else 'complex' }} · multiplicity {{ root.multiplicity }}</small></div>{% endfor %}</div>{% endif %}
+      <details class="steps-panel compact"><summary>Show detailed root steps <span>+</span></summary><ol>{% for step in report.root_steps %}<li>{{ step }}</li>{% endfor %}</ol></details>
+    </article>
+    <article class="data-panel result-scroll-card">
+      <div class="panel-heading"><div><span>Over the real line</span><h3>Minimum & maximum</h3></div><span class="panel-symbol">↕</span></div><p class="panel-message">{{ report.extrema_message }}</p>
+      <div class="extrema-answer-grid">
+        <div class="extrema-answer-box"><strong>Local extrema</strong><div class="extrema-answer-content">{% if report.local_extrema %}{% for item in report.local_extrema %}<div class="extrema-row"><span>{{ item.kind }}</span><span class="formula formula-inline">{{ item.point_math }}</span></div>{% endfor %}{% else %}<span class="answer-empty">None</span>{% endif %}</div></div>
+        <div class="extrema-answer-box"><strong>Global minimum</strong><div class="extrema-answer-content">{% if report.global_minima %}{% for item in report.global_minima %}<span class="formula formula-inline">{{ item.point_math }}</span>{% endfor %}{% else %}<span class="answer-empty">Does not exist</span>{% endif %}</div></div>
+        <div class="extrema-answer-box"><strong>Global maximum</strong><div class="extrema-answer-content">{% if report.global_maxima %}{% for item in report.global_maxima %}<span class="formula formula-inline">{{ item.point_math }}</span>{% endfor %}{% else %}<span class="answer-empty">Does not exist</span>{% endif %}</div></div>
+      </div>
+      <details class="steps-panel compact"><summary>Show detailed extrema steps <span>+</span></summary><ol>{% for step in report.extrema_steps %}<li>{{ step }}</li>{% endfor %}</ol></details>
+    </article>
+  </div>
+
+  <div class="section-kicker"><span>05</span><p>Graph</p></div>
+  <article class="graph-card"><div class="panel-heading"><div><span>Real coordinate plane</span><h3>Polynomial graph{% if report.plot_variable %} in {{ report.plot_variable }}{% endif %}</h3></div>{% if report.plot_available %}<div class="graph-controls" aria-label="Graph zoom controls"><button type="button" data-plot-zoom-out aria-label="Zoom out">−</button><button type="button" data-plot-reset>Reset</button><button type="button" data-plot-zoom-in aria-label="Zoom in">+</button></div>{% endif %}</div>{% if report.plot_available %}<canvas class="polynomial-plot" data-plot='{{ report.plot_points | tojson }}' aria-label="Graph of the polynomial"></canvas>{% else %}<p class="panel-message">{{ report.plot_message }}</p>{% endif %}</article>
+
+  <div class="section-kicker"><span>06</span><p>Nonnegativity certificate</p></div>
+  <article class="proof-card result-scroll-card {{ report.positivity_status or 'skipped' }}"><div class="proof-status"><span class="proof-dot"></span><div><span>Verdict</span><h3>{{ report.positivity_label }}</h3></div></div><div class="proof-method"><span>Method</span><strong>{{ report.method_label or 'Not applicable' }}</strong></div><p>{{ report.explanation }}</p></article>
+</section>
+{% endif %}
+
+{% if division_report %}
+<section class="result-input-card division-input-summary">
+  <div><span>Dividend</span><div class="formula">{{ division_report.dividend_math }}</div></div>
+  <div><span>Divisor</span><div class="formula">{{ division_report.divisor_math }}</div></div>
+  <div><span>Main variable</span><strong>{{ division_report.variable }}</strong></div>
+</section>
+<section class="division-result output-section" aria-live="polite">
+  <div class="result-toolbar"><div class="section-kicker"><span>DIV</span><p>Division result in {{ division_report.variable }}</p></div><button class="copy-button" type="button" data-copy-text="{{ division_report.copy_text }}">Copy report</button></div>
+  <div class="division-result-grid"><article class="operation-card result-scroll-card accent-cyan"><div class="card-label">Quotient</div><div class="formula">{{ division_report.quotient_math }}</div></article><article class="operation-card result-scroll-card {{ 'accent-lime' if division_report.is_exact else 'accent-violet' }}"><div class="card-label">Remainder</div><div class="formula">{{ division_report.remainder_math }}</div></article></div>
+  <article class="division-identity result-scroll-card"><div><span class="pill {{ 'nonnegative' if division_report.is_exact else 'undetermined' }}">{{ 'Exact division' if division_report.is_exact else 'Division with remainder' }}</span></div><div class="formula formula-inline">{{ division_report.identity_math }}</div></article>
+  <details class="steps-panel"><summary>Show detailed long-division steps <span>+</span></summary><ol>{% for step in division_report.steps %}<li>{{ step }}</li>{% endfor %}</ol></details>
+</section>
+{% endif %}
+
+{% if interpolation_report %}
+<section class="result-input-card interpolation-input-summary">
+  <div><span>Input points</span><div class="point-chip-list">{% for point in interpolation_report.points %}<span class="formula formula-inline">{{ point.math }}</span>{% endfor %}</div></div>
+  <div><span>Polynomial variable</span><strong>{{ interpolation_report.variable }}</strong></div>
+</section>
+<section class="output-section" aria-live="polite">
+  <div class="result-toolbar"><div class="section-kicker"><span>INT</span><p>Interpolating polynomial</p></div><button class="copy-button" type="button" data-copy-text="{{ interpolation_report.copy_text }}">Copy report</button></div>
+  <article class="interpolation-result-card result-scroll-card"><div><span>Polynomial through {{ interpolation_report.points|length }} points</span><div class="formula formula-hero">{{ interpolation_report.polynomial_math }}</div></div><div class="point-chip-list">{% for point in interpolation_report.points %}<span class="formula formula-inline">{{ point.math }}</span>{% endfor %}</div></article>
+  <div class="graph-card"><div class="panel-heading"><div><span>Visual check</span><h3>Interpolating curve</h3></div><div class="graph-controls" aria-label="Graph zoom controls"><button type="button" data-plot-zoom-out aria-label="Zoom out">−</button><button type="button" data-plot-reset>Reset</button><button type="button" data-plot-zoom-in aria-label="Zoom in">+</button></div></div><canvas class="polynomial-plot" data-plot='{{ interpolation_report.plot_points | tojson }}' aria-label="Graph of the interpolating polynomial"></canvas></div>
+  <details class="steps-panel"><summary>Show detailed Lagrange steps <span>+</span></summary><ol>{% for step in interpolation_report.steps %}<li>{{ step }}</li>{% endfor %}</ol></details>
+</section>
+{% endif %}
+
+<div class="result-page-actions"><a class="primary-link" href="{{ url_for('workspace') }}">← Back to workspace</a></div>
+{% endblock %}
